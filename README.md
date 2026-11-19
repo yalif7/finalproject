@@ -15,8 +15,8 @@ The macOS build initializes Firebase. Desktop sign-in requires an Apple developm
 
 ### Manager signup codes
 
-1. Create the default Cloud Firestore database and deploy the rules with `firebase deploy --only firestore:rules --project finalprojectdatabase-58eab`.
-2. Generate a private code with `openssl rand -hex 16`. In the Firebase Console, create a document in `managerSignupCodes` using the code as the document ID. Set `expiresAt` to a future Firestore timestamp and `redeemedBy` to null.
+1. Deploy the Realtime Database rules with `firebase deploy --only database --project finalprojectdatabase-58eab`.
+2. Generate a private code with `openssl rand -hex 16`. In **Realtime Database → Data**, add a child under `managerSignupCodes` using the code as the key. Give it an `expiresAt` number containing a future Unix timestamp in milliseconds. The app adds `redeemedBy` when the code is used.
 3. Select **Manager**, choose **Create an account**, and enter the code with your email and password. Each code expires and can be redeemed once. Keep codes out of source control.
 
 Select **Staff** to register without a code. At login, choose the role assigned to your account. Managers can change other users' roles from **Manage user permissions**.

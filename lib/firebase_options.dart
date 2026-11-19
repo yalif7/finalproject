@@ -51,6 +51,7 @@ class DefaultFirebaseOptions {
     appId: '1:412115151105:ios:cca2c6e700fd450fa15300',
     messagingSenderId: '412115151105',
     projectId: 'finalprojectdatabase-58eab',
+    databaseURL: 'https://finalprojectdatabase-58eab-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'finalprojectdatabase-58eab.firebasestorage.app',
     iosBundleId: 'com.example.finalproject',
   );
@@ -59,6 +60,7 @@ class DefaultFirebaseOptions {
     appId: '1:412115151105:ios:cca2c6e700fd450fa15300',
     messagingSenderId: '412115151105',
     projectId: 'finalprojectdatabase-58eab',
+    databaseURL: 'https://finalprojectdatabase-58eab-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'finalprojectdatabase-58eab.firebasestorage.app',
     iosBundleId: 'com.example.finalproject',
   );
@@ -68,6 +70,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '412115151105',
     projectId: 'finalprojectdatabase-58eab',
     authDomain: 'finalprojectdatabase-58eab.firebaseapp.com',
+    databaseURL: 'https://finalprojectdatabase-58eab-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'finalprojectdatabase-58eab.firebasestorage.app',
     measurementId: 'G-J671Z1KV3M',
   );

@@ -122,7 +122,7 @@ class _AuthScreenState extends State<AuthScreen> {
           password: password,
         );
       } on FirebaseAuthException catch (error) {
-        // Firebase Auth and Firestore are separate. Retry unfinished manager
+        // Firebase Auth and Realtime Database are separate. Retry unfinished manager
         // registration by proving ownership of the account with its password.
         if (!_needsManagerCode || error.code != 'email-already-in-use') rethrow;
       }

@@ -42,7 +42,7 @@ class _TestRoles extends Fake implements UserRoles {
     if (managerCode != '1234567890abcdef1234567890abcdef') {
       throw FirebaseException(
         code: 'permission-denied',
-        plugin: 'cloud_firestore',
+        plugin: 'firebase_database',
       );
     }
     return savedRole = UserRole.manager;

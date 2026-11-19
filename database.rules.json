@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager'",
+      ".indexOn": ["email"],
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && newData.exists() && ((!data.exists() && auth.uid === $uid && newData.child('email').val() === auth.token.email && (newData.child('role').val() === 'staff' || (newData.child('role').val() === 'manager' && !root.child('managerSignupClaims').child($uid).exists() && newData.parent().parent().child('managerSignupClaims').child($uid).exists()))) || (data.exists() && auth.uid !== $uid && root.child('users').child(auth.uid).child('role').val() === 'manager' && newData.child('email').val() === data.child('email').val()))",
+        ".validate": "newData.hasChildren(['email', 'role'])",
+        "email": { ".validate": "newData.isString()" },
+        "role": { ".validate": "newData.val() === 'staff' || newData.val() === 'manager'" },
+        "$other": { ".validate": false }
+      }
+    },
+    "managerSignupClaims": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && !root.child('users').child($uid).exists() && newData.parent().parent().child('users').child($uid).child('role').val() === 'manager' && newData.child('code').isString() && root.child('managerSignupCodes').child(newData.child('code').val()).child('redeemedBy').val() === null && root.child('managerSignupCodes').child(newData.child('code').val()).child('expiresAt').val() > now && newData.parent().parent().child('managerSignupCodes').child(newData.child('code').val()).child('redeemedBy').val() === $uid",
+        ".validate": "newData.hasChildren(['code'])",
+        "code": { ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "managerSignupCodes": {
+      "$code": {
+        "redeemedBy": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && data.parent().child('expiresAt').isNumber() && data.parent().child('expiresAt').val() > now && !root.child('users').child(auth.uid).exists() && newData.parent().parent().parent().child('users').child(auth.uid).child('role').val() === 'manager' && newData.parent().parent().parent().child('managerSignupClaims').child(auth.uid).child('code').val() === $code"
+        }
+      }
+    }
+  }
+}

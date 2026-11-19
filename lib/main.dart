@@ -1,6 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
 import 'auth_screen.dart';
@@ -14,7 +14,7 @@ Future<void> main() async {
   runApp(
     MyApp(
       auth: FirebaseAuth.instance,
-      roles: UserRoles(FirebaseFirestore.instance),
+      roles: UserRoles(FirebaseDatabase.instance),
     ),
   );
 }

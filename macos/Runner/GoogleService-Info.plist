@@ -26,5 +26,7 @@
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
 	<string>1:412115151105:ios:cca2c6e700fd450fa15300</string>
+	<key>DATABASE_URL</key>
+	<string>https://finalprojectdatabase-58eab-default-rtdb.europe-west1.firebasedatabase.app</string>
 </dict>
 </plist>

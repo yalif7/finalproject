@@ -1,5 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 enum UserRole {
   staff('Staff'),
@@ -20,86 +20,76 @@ final managerSignupCodePattern = RegExp(r'^[a-f0-9]{32}$');
 typedef UserProfile = ({String uid, String email, UserRole role});
 
 class UserRoles {
-  UserRoles(FirebaseFirestore firestore)
-    : _firestore = firestore,
-      _users = firestore.collection('users');
+  UserRoles(FirebaseDatabase database)
+    : _root = database.ref(),
+      _users = database.ref('users');
 
-  final FirebaseFirestore _firestore;
-  final CollectionReference<Map<String, dynamic>> _users;
+  final DatabaseReference _root;
+  final DatabaseReference _users;
 
   Future<UserRole?> prepareProfile(
     User user,
     UserRole selectedRole, {
     String? managerCode,
   }) async {
-    final profile = _users.doc(user.uid);
+    final profile = _users.child(user.uid);
+    final existing = await profile.child('role').get();
+    if (existing.exists) return UserRole.fromValue(existing.value);
+
+    final details = {'email': user.email, 'role': selectedRole.name};
     if (selectedRole == UserRole.staff) {
-      return _firestore.runTransaction((transaction) async {
-        final current = await transaction.get(profile);
-        if (current.exists) return UserRole.fromValue(current.data()?['role']);
-        transaction.set(profile, {
-          'email': user.email,
-          'role': UserRole.staff.name,
-        });
-        return UserRole.staff;
-      });
+      final result = await profile.runTransaction((current) {
+        return current == null
+            ? Transaction.success(details)
+            : Transaction.abort();
+      }, applyLocally: false);
+      if (result.committed) return UserRole.staff;
+
+      final saved = await profile.child('role').get();
+      return saved.exists ? UserRole.fromValue(saved.value) : null;
     }
 
-    final existing = await profile.get(const GetOptions(source: Source.server));
-    if (existing.exists) return UserRole.fromValue(existing.data()?['role']);
     if (managerCode == null) return null;
-
-    final batch = _firestore.batch();
-    batch.set(profile, {'email': user.email, 'role': UserRole.manager.name});
-    batch.set(_firestore.collection('managerSignupClaims').doc(user.uid), {
-      'code': managerCode,
+    await _root.update({
+      'users/${user.uid}': details,
+      'managerSignupClaims/${user.uid}/code': managerCode,
+      'managerSignupCodes/$managerCode/redeemedBy': user.uid,
     });
-    batch.update(_firestore.collection('managerSignupCodes').doc(managerCode), {
-      'redeemedBy': user.uid,
-    });
-    await batch.commit();
     return UserRole.manager;
   }
 
-  Stream<UserRole?> watchRole(User user) async* {
-    final profile = _users.doc(user.uid);
-    await for (final snapshot in profile.snapshots(
-      includeMetadataChanges: true,
-    )) {
-      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
-        yield null;
-      } else {
-        yield UserRole.fromValue(snapshot.data()?['role']);
-      }
-    }
+  Stream<UserRole?> watchRole(User user) {
+    return _users.child('${user.uid}/role').onValue.map((event) {
+      final value = event.snapshot.value;
+      return value == null ? null : UserRole.fromValue(value);
+    });
   }
 
   Stream<List<UserProfile>?> watchUsers() {
-    return _users.orderBy('email').snapshots(includeMetadataChanges: true).map((
-      snapshot,
-    ) {
-      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
-        return null;
-      }
-      return snapshot.docs.map((doc) {
-        final data = doc.data();
+    return _users.orderByChild('email').onValue.map((event) {
+      return event.snapshot.children.map((snapshot) {
         return (
-          uid: doc.id,
-          email: data['email'] as String,
-          role: UserRole.fromValue(data['role']),
+          uid: snapshot.key!,
+          email: snapshot.child('email').value as String,
+          role: UserRole.fromValue(snapshot.child('role').value),
         );
       }).toList();
     });
   }
 
-  Future<void> changeRole(UserProfile user, UserRole role) {
-    final profile = _users.doc(user.uid);
-    return _firestore.runTransaction((transaction) async {
-      final snapshot = await transaction.get(profile);
-      if (snapshot.data()?['role'] != user.role.name) {
-        throw StateError('The role changed before the update could be saved.');
-      }
-      transaction.update(profile, {'role': role.name});
-    });
+  Future<void> changeRole(UserProfile user, UserRole role) async {
+    final result = await _users.child('${user.uid}/role').runTransaction((
+      current,
+    ) {
+          // The SDK can start with null before it fetches the server value.
+          // The rules reject writes to missing profiles.
+          if (current != null && current != user.role.name) {
+            return Transaction.abort();
+          }
+          return Transaction.success(role.name);
+    }, applyLocally: false);
+    if (!result.committed) {
+      throw StateError('The role changed before the update could be saved.');
+    }
   }
 }
