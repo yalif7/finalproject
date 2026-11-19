@@ -4,13 +4,12 @@ A new Flutter project.
 
 ## Getting Started
 
-### Run on iOS from VS Code
+### Run Flutter from VS Code
 
 1. Open this folder in VS Code with the Flutter extension installed.
-2. Start **iPhone 18 Pro** in Device Hub (Xcode 27) or Simulator (earlier Xcode versions).
-3. In **Run and Debug**, choose **Inventory Manager (iPhone 18 Pro)** and press the green Run button or **F5**.
+2. In **Run and Debug**, choose **Inventory Manager (macOS)** and press the green Run button or **F5** to open a desktop window. VS Code may remember your previously selected profile.
 
-For another iOS device, select it in the status bar and run **Inventory Manager (Selected Device)**. Both launch profiles use `lib/main.dart` and the same Firebase project.
+Choose **Inventory Manager (Chrome)** to run in the browser. For iOS, start **iPhone 18 Pro** in Device Hub (Xcode 27) or Simulator (earlier versions) and choose **Inventory Manager (iPhone 18 Pro)**. All three profiles use `lib/main.dart` and the same Firebase project.
 
 The macOS build initializes Firebase. Desktop sign-in requires an Apple development signing identity and the Keychain Sharing capability.
 
