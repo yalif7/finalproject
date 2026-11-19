@@ -61,6 +61,7 @@ class _AuthScreenState extends State<AuthScreen> {
           'network-request-failed' => 'Check your connection and try again.',
           'too-many-requests' => 'Too many attempts. Please try again later.',
           'operation-not-allowed' => 'Email sign-in is currently unavailable.',
+          'keychain-error' => 'Could not save your session securely. On macOS, use the iPhone simulator or enable Keychain Sharing in a development-signed build.',
           _ => 'Could not complete your request. Please try again.',
         },
       );

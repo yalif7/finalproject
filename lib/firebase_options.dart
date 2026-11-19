@@ -31,10 +31,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '
@@ -53,6 +50,14 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyDJyzo4ly1IaSW1qJjxG9OkLGjH7MHRbIw',
+    appId: '1:412115151105:ios:cca2c6e700fd450fa15300',
+    messagingSenderId: '412115151105',
+    projectId: 'finalprojectdatabase-58eab',
+    storageBucket: 'finalprojectdatabase-58eab.firebasestorage.app',
+    iosBundleId: 'com.example.finalproject',
+  );
+  static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyDJyzo4ly1IaSW1qJjxG9OkLGjH7MHRbIw',
     appId: '1:412115151105:ios:cca2c6e700fd450fa15300',
     messagingSenderId: '412115151105',

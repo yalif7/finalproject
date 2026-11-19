@@ -2,7 +2,15 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Inventory Manager",
+      "name": "Inventory Manager (iPhone 18 Pro)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "deviceId": "iPhone 18 Pro"
+    },
+    {
+      "name": "Inventory Manager (Selected Device)",
       "type": "dart",
       "request": "launch",
       "program": "lib/main.dart",
