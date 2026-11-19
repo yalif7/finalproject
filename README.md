@@ -13,6 +13,14 @@ Choose **Inventory Manager (Chrome)** to run in the browser. For iOS, start **iP
 
 The macOS build initializes Firebase. Desktop sign-in requires an Apple development signing identity and the Keychain Sharing capability.
 
+### Manager signup codes
+
+1. Create the default Cloud Firestore database and deploy the rules with `firebase deploy --only firestore:rules --project finalprojectdatabase-58eab`.
+2. Generate a private code with `openssl rand -hex 16`. In the Firebase Console, create a document in `managerSignupCodes` using the code as the document ID. Set `expiresAt` to a future Firestore timestamp and `redeemedBy` to null.
+3. Select **Manager**, choose **Create an account**, and enter the code with your email and password. Each code expires and can be redeemed once. Keep codes out of source control.
+
+Select **Staff** to register without a code. At login, choose the role assigned to your account. Managers can change other users' roles from **Manage user permissions**.
+
 This project is a starting point for a Flutter application.
 
 A few resources to get you started if this is your first Flutter project:

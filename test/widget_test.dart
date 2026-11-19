@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:finalproject/main.dart';
+import 'package:finalproject/user_roles.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,11 +14,56 @@ class _TestUser extends Fake implements User {
   String get email => 'staff@example.com';
 }
 
-class _TestCredential extends Fake implements UserCredential {}
+class _TestCredential extends Fake implements UserCredential {
+  @override
+  User get user => _TestUser();
+}
+
+class _TestRoles extends Fake implements UserRoles {
+  final role = StreamController<UserRole?>.broadcast();
+  UserRole? savedRole;
+  UserRole otherRole = UserRole.staff;
+
+  @override
+  Stream<UserRole?> watchRole(User user) async* {
+    yield savedRole;
+    yield* role.stream;
+  }
+
+  @override
+  Future<UserRole?> prepareProfile(
+    User user,
+    UserRole selectedRole, {
+    String? managerCode,
+  }) async {
+    if (savedRole != null) return savedRole;
+    if (selectedRole == UserRole.staff) return savedRole = UserRole.staff;
+    if (managerCode == null) return null;
+    if (managerCode != '1234567890abcdef1234567890abcdef') {
+      throw FirebaseException(
+        code: 'permission-denied',
+        plugin: 'cloud_firestore',
+      );
+    }
+    return savedRole = UserRole.manager;
+  }
+
+  @override
+  Stream<List<UserProfile>?> watchUsers() => Stream.value([
+    (uid: 'other-user', email: 'other@example.com', role: otherRole),
+  ]);
+
+  @override
+  Future<void> changeRole(UserProfile user, UserRole role) async {
+    otherRole = role;
+  }
+}
 
 class _TestAuth extends Fake implements FirebaseAuth {
   final session = StreamController<User?>();
   String? registeredPassword;
+  @override
+  User? currentUser;
 
   @override
   Stream<User?> authStateChanges() => session.stream;
@@ -27,8 +73,11 @@ class _TestAuth extends Fake implements FirebaseAuth {
     required String email,
     required String password,
   }) async {
+    if (registeredPassword != null) {
+      throw FirebaseAuthException(code: 'email-already-in-use');
+    }
     registeredPassword = password;
-    session.add(_TestUser());
+    session.add(currentUser = _TestUser());
     return _TestCredential();
   }
 
@@ -40,19 +89,21 @@ class _TestAuth extends Fake implements FirebaseAuth {
     if (password != registeredPassword) {
       throw FirebaseAuthException(code: 'invalid-credential');
     }
-    session.add(_TestUser());
+    session.add(currentUser = _TestUser());
     return _TestCredential();
   }
 
   @override
-  Future<void> signOut() async => session.add(null);
+  Future<void> signOut() async => session.add(currentUser = null);
 }
 
 void main() {
   testWidgets('Registration, logout, and login gate inventory', (tester) async {
     final auth = _TestAuth();
     addTearDown(auth.session.close);
-    await tester.pumpWidget(MyApp(auth: auth));
+    final roles = _TestRoles();
+    addTearDown(roles.role.close);
+    await tester.pumpWidget(MyApp(auth: auth, roles: roles));
     auth.session.add(null);
     await tester.pumpAndSettle();
     expect(find.text('Inventory'), findsNothing);
@@ -66,23 +117,81 @@ void main() {
     await tester.tap(find.text('New here? Create an account'));
     await tester.pumpAndSettle();
     await fillForm('test-password');
-    await tester.tap(find.text('Create account'));
+    await tester.tap(find.text('Create account as Staff'));
     await tester.pumpAndSettle();
     expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('Staff'), findsOneWidget);
+    expect(find.text('Manage user permissions'), findsNothing);
 
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.text('Inventory'), findsNothing);
 
     await fillForm('wrong-password');
-    await tester.tap(find.text('Log in'));
+    await tester.tap(find.text('Log in as Staff'));
     await tester.pumpAndSettle();
     expect(find.text('The email or password is incorrect.'), findsOneWidget);
     expect(find.text('Inventory'), findsNothing);
 
+    await tester.tap(find.text('Manager'));
+    await tester.pumpAndSettle();
     await fillForm('test-password');
-    await tester.tap(find.text('Log in'));
+    await tester.tap(find.text('Log in as Manager'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('This account has staff access'),
+      findsOneWidget,
+    );
+    expect(find.text('Inventory'), findsNothing);
+
+    roles.savedRole = UserRole.manager;
+    await tester.tap(find.text('Log in as Manager'));
     await tester.pumpAndSettle();
     expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('Manage user permissions'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Change role for other@example.com'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Make manager'));
+    await tester.pumpAndSettle();
+    expect(roles.otherRole, UserRole.manager);
+
+    roles.role.add(UserRole.staff);
+    await tester.pumpAndSettle();
+    expect(find.text('Manage user permissions'), findsNothing);
+    expect(find.text('other@example.com'), findsNothing);
+  });
+
+  testWidgets('Manager registration requires a valid signup code', (
+    tester,
+  ) async {
+    final auth = _TestAuth();
+    final roles = _TestRoles();
+    addTearDown(auth.session.close);
+    addTearDown(roles.role.close);
+    await tester.pumpWidget(MyApp(auth: auth, roles: roles));
+    auth.session.add(null);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Manager'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New here? Create an account'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'manager@example.com');
+    await tester.enterText(fields.at(1), 'test-password');
+    await tester.enterText(fields.at(2), 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+    await tester.tap(find.text('Create account as Manager'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('invalid, expired, or already used'),
+      findsOneWidget,
+    );
+    expect(find.text('Inventory'), findsNothing);
+
+    await tester.enterText(fields.at(2), '1234567890abcdef1234567890abcdef');
+    await tester.tap(find.text('Create account as Manager'));
+    await tester.pumpAndSettle();
+    expect(find.text('Manage user permissions'), findsOneWidget);
   });
 }

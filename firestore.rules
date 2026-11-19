@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isManager() {
+      return signedIn()
+        && exists(userPath(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager';
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function claimPath(uid) {
+      return /databases/$(database)/documents/managerSignupClaims/$(uid);
+    }
+
+    function codeRedeemed(uid) {
+      let code = getAfter(claimPath(uid)).data.code;
+      let path = /databases/$(database)/documents/managerSignupCodes/$(code);
+      return code.matches('^[a-f0-9]{32}$')
+        && exists(path)
+        && get(path).data.redeemedBy == null
+        && get(path).data.expiresAt > request.time
+        && getAfter(path).data.redeemedBy == uid;
+    }
+
+    match /managerSignupClaims/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string
+        && !exists(userPath(uid))
+        && existsAfter(userPath(uid))
+        && getAfter(userPath(uid)).data.role == 'manager'
+        && codeRedeemed(uid);
+    }
+
+    match /managerSignupCodes/{code} {
+      allow update: if signedIn()
+        && resource.data.redeemedBy == null
+        && resource.data.expiresAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['redeemedBy'])
+        && request.resource.data.redeemedBy == request.auth.uid
+        && !exists(userPath(request.auth.uid))
+        && existsAfter(userPath(request.auth.uid))
+        && getAfter(userPath(request.auth.uid)).data.role == 'manager'
+        && existsAfter(claimPath(request.auth.uid))
+        && getAfter(claimPath(request.auth.uid)).data.code == code;
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isManager());
+      allow list: if isManager();
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['email', 'role'])
+        && request.resource.data.keys().hasOnly(['email', 'role'])
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && (request.resource.data.role == 'staff'
+          || (request.resource.data.role == 'manager'
+            && existsAfter(claimPath(uid)) && codeRedeemed(uid)));
+
+      allow update: if isManager()
+        && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+        && request.resource.data.role in ['manager', 'staff'];
+    }
+  }
+}
