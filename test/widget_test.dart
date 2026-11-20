@@ -1,10 +1,22 @@
 import 'dart:async';
 
 import 'package:finalproject/main.dart';
+import 'package:finalproject/product.dart';
+import 'package:finalproject/products.dart';
 import 'package:finalproject/user_roles.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _TestProducts extends Fake implements Products {
+  Product? saved;
+
+  @override
+  Future<String> add(Product product) async {
+    saved = product;
+    return 'test-product';
+  }
+}
 
 class _TestUser extends Fake implements User {
   @override
@@ -103,7 +115,10 @@ void main() {
     addTearDown(auth.session.close);
     final roles = _TestRoles();
     addTearDown(roles.role.close);
-    await tester.pumpWidget(MyApp(auth: auth, roles: roles));
+    final products = _TestProducts();
+    await tester.pumpWidget(
+      MyApp(auth: auth, roles: roles, products: products),
+    );
     auth.session.add(null);
     await tester.pumpAndSettle();
     expect(find.text('Inventory'), findsNothing);
@@ -122,6 +137,7 @@ void main() {
     expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Staff'), findsOneWidget);
     expect(find.text('Manage user permissions'), findsNothing);
+    expect(find.text('Add product'), findsNothing);
 
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
@@ -150,6 +166,26 @@ void main() {
     expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Manage user permissions'), findsOneWidget);
 
+    await tester.tap(find.text('Add product'));
+    await tester.pumpAndSettle();
+    final productFields = find.byType(TextFormField);
+    await tester.enterText(productFields.at(0), '  Packing tape  ');
+    await tester.enterText(productFields.at(1), '-1');
+    await tester.enterText(productFields.at(2), '4.257');
+    await tester.tap(find.text('Save product'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a non-negative whole number.'), findsOneWidget);
+    expect(products.saved, isNull);
+
+    await tester.enterText(productFields.at(1), '12');
+    await tester.enterText(productFields.at(2), '4.25');
+    await tester.tap(find.text('Save product'));
+    await tester.pumpAndSettle();
+    expect(products.saved?.name, 'Packing tape');
+    expect(products.saved?.quantity, 12);
+    expect(products.saved?.pricePence, 425);
+    expect(find.text('Product added.'), findsOneWidget);
+
     await tester.tap(find.byTooltip('Change role for other@example.com'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Make manager'));
@@ -169,7 +205,9 @@ void main() {
     final roles = _TestRoles();
     addTearDown(auth.session.close);
     addTearDown(roles.role.close);
-    await tester.pumpWidget(MyApp(auth: auth, roles: roles));
+    await tester.pumpWidget(
+      MyApp(auth: auth, roles: roles, products: _TestProducts()),
+    );
     auth.session.add(null);
     await tester.pumpAndSettle();
 

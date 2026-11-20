@@ -1,5 +1,23 @@
 {
   "rules": {
+    "products": {
+      "$productId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager' && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'quantity', 'pricePence'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().replace(' ', '').replace('\\t', '').replace('\\r', '').replace('\\n', '').length > 0"
+        },
+        "quantity": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9007199254740991 && newData.val() % 1 === 0"
+        },
+        "pricePence": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9007199254740991 && newData.val() % 1 === 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "users": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager'",
       ".indexOn": ["email"],

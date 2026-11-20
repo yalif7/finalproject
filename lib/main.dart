@@ -3,9 +3,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
+import 'add_product_form.dart';
 import 'auth_screen.dart';
 import 'firebase_options.dart';
 import 'permissions_screen.dart';
+import 'products.dart';
 import 'user_roles.dart';
 
 Future<void> main() async {
@@ -15,15 +17,22 @@ Future<void> main() async {
     MyApp(
       auth: FirebaseAuth.instance,
       roles: UserRoles(FirebaseDatabase.instance),
+      products: Products(FirebaseDatabase.instance),
     ),
   );
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, required this.auth, required this.roles});
+  const MyApp({
+    super.key,
+    required this.auth,
+    required this.roles,
+    required this.products,
+  });
 
   final FirebaseAuth auth;
   final UserRoles roles;
+  final Products products;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -65,6 +74,7 @@ class _MyAppState extends State<MyApp> {
             key: ValueKey(user.uid),
             user: user,
             roles: widget.roles,
+            products: widget.products,
             onSignOut: widget.auth.signOut,
           );
         },
@@ -78,11 +88,13 @@ class InventoryScreen extends StatefulWidget {
     super.key,
     required this.user,
     required this.roles,
+    required this.products,
     required this.onSignOut,
   });
 
   final User user;
   final UserRoles roles;
+  final Products products;
   final Future<void> Function() onSignOut;
 
   @override
@@ -157,8 +169,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
               if (role == UserRole.manager)
                 Expanded(
-                  child: PermissionsScreen(
+                  child: _ManagerInventory(
                     roles: widget.roles,
+                    products: widget.products,
                     currentUid: widget.user.uid,
                   ),
                 ),
@@ -166,6 +179,55 @@ class _InventoryScreenState extends State<InventoryScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _ManagerInventory extends StatefulWidget {
+  const _ManagerInventory({
+    required this.roles,
+    required this.products,
+    required this.currentUid,
+  });
+
+  final UserRoles roles;
+  final Products products;
+  final String currentUid;
+
+  @override
+  State<_ManagerInventory> createState() => _ManagerInventoryState();
+}
+
+class _ManagerInventoryState extends State<_ManagerInventory> {
+  bool _addingProduct = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_addingProduct) {
+      return AddProductForm(
+        products: widget.products,
+        onClose: () => setState(() => _addingProduct = false),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: FilledButton.icon(
+            onPressed: () => setState(() => _addingProduct = true),
+            icon: const Icon(Icons.add),
+            label: const Text('Add product'),
+          ),
+        ),
+        Expanded(
+          child: PermissionsScreen(
+            roles: widget.roles,
+            currentUid: widget.currentUid,
+          ),
+        ),
+      ],
     );
   }
 }
