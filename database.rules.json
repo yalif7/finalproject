@@ -1,8 +1,9 @@
 {
   "rules": {
     "products": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager'",
       "$productId": {
-        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager' && !data.exists() && newData.exists()",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager'",
         ".validate": "newData.hasChildren(['name', 'quantity', 'pricePence'])",
         "name": {
           ".validate": "newData.isString() && newData.val().replace(' ', '').replace('\\t', '').replace('\\r', '').replace('\\n', '').length > 0"

@@ -9,9 +9,11 @@ class AddProductForm extends StatefulWidget {
     super.key,
     required this.products,
     required this.onClose,
+    this.entry,
   });
 
   final Products products;
+  final ProductEntry? entry;
   final VoidCallback onClose;
 
   @override
@@ -24,9 +26,13 @@ class _AddProductFormState extends State<AddProductForm> {
   static final _money = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$');
 
   final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _quantity = TextEditingController();
-  final _price = TextEditingController();
+  late final _name = TextEditingController(text: widget.entry?.product.name);
+  late final _quantity = TextEditingController(
+    text: widget.entry?.product.quantity.toString(),
+  );
+  late final _price = TextEditingController(
+    text: widget.entry?.product.priceText,
+  );
   bool _saving = false;
   String? _error;
 
@@ -60,22 +66,35 @@ class _AddProductFormState extends State<AddProductForm> {
       _error = null;
     });
     try {
-      await widget.products.add(
-        Product(
-          name: _name.text.trim(),
-          quantity: _parseQuantity(_quantity.text)!,
-          pricePence: _parsePrice(_price.text)!,
+      final product = Product(
+        name: _name.text.trim(),
+        quantity: _parseQuantity(_quantity.text)!,
+        pricePence: _parsePrice(_price.text)!,
+      );
+      final entry = widget.entry;
+      if (entry == null) {
+        await widget.products.add(product);
+      } else {
+        await widget.products.update(entry, product);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(entry == null ? 'Product added.' : 'Product updated.'),
         ),
       );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Product added.')));
       widget.onClose();
+    } on ProductChanged {
+      if (!mounted) return;
+      setState(
+        () => _error =
+            'This product changed. Reopen it to see the latest details.',
+      );
     } on FirebaseException catch (error) {
       if (!mounted) return;
       setState(() {
         _error = error.code == 'permission-denied'
-            ? 'Only managers can add products.'
+            ? 'Only managers can save products.'
             : 'Could not save the product. Please try again.';
       });
     } finally {
@@ -95,7 +114,7 @@ class _AddProductFormState extends State<AddProductForm> {
             padding: const EdgeInsets.all(24),
             children: [
               Text(
-                'Add product',
+                widget.entry == null ? 'Add product' : 'Edit product',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
@@ -111,8 +130,10 @@ class _AddProductFormState extends State<AddProductForm> {
               TextFormField(
                 controller: _quantity,
                 enabled: !_saving,
-                decoration: const InputDecoration(
-                  labelText: 'Starting quantity',
+                decoration: InputDecoration(
+                  labelText: widget.entry == null
+                      ? 'Starting quantity'
+                      : 'Quantity',
                 ),
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.next,

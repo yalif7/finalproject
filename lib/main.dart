@@ -7,6 +7,7 @@ import 'add_product_form.dart';
 import 'auth_screen.dart';
 import 'firebase_options.dart';
 import 'permissions_screen.dart';
+import 'product.dart';
 import 'products.dart';
 import 'user_roles.dart';
 
@@ -199,14 +200,67 @@ class _ManagerInventory extends StatefulWidget {
 }
 
 class _ManagerInventoryState extends State<_ManagerInventory> {
-  bool _addingProduct = false;
+  late var _products = widget.products.watch();
+  bool _showForm = false;
+  bool _showPermissions = false;
+  ProductEntry? _editing;
+  String? _deletingId;
+
+  void _openForm([ProductEntry? entry]) {
+    setState(() {
+      _editing = entry;
+      _showForm = true;
+    });
+  }
+
+  Future<void> _delete(ProductEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete product?'),
+        content: Text('Delete ${entry.product.name} from inventory?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || _deletingId != null) return;
+    setState(() => _deletingId = entry.id);
+    String message;
+    try {
+      await widget.products.delete(entry);
+      message = 'Product deleted.';
+    } on ProductChanged {
+      message =
+          'This product changed. Review the latest details before deleting.';
+    } on FirebaseException {
+      message =
+          'Could not delete the product. Check your access and try again.';
+    } finally {
+      if (mounted) setState(() => _deletingId = null);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (_addingProduct) {
+    if (_showForm) {
       return AddProductForm(
         products: widget.products,
-        onClose: () => setState(() => _addingProduct = false),
+        entry: _editing,
+        onClose: () => setState(() {
+          _showForm = false;
+          if (!_showPermissions) _products = widget.products.watch();
+        }),
       );
     }
 
@@ -215,17 +269,83 @@ class _ManagerInventoryState extends State<_ManagerInventory> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: FilledButton.icon(
-            onPressed: () => setState(() => _addingProduct = true),
-            icon: const Icon(Icons.add),
-            label: const Text('Add product'),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: _deletingId == null ? () => _openForm() : null,
+                icon: const Icon(Icons.add),
+                label: const Text('Add product'),
+              ),
+              TextButton(
+                onPressed: () => setState(() {
+                  _showPermissions = !_showPermissions;
+                  if (!_showPermissions) _products = widget.products.watch();
+                }),
+                child: Text(
+                  _showPermissions
+                      ? 'Back to products'
+                      : 'Manage user permissions',
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
-          child: PermissionsScreen(
-            roles: widget.roles,
-            currentUid: widget.currentUid,
-          ),
+          child: _showPermissions
+              ? PermissionsScreen(
+                  roles: widget.roles,
+                  currentUid: widget.currentUid,
+                )
+              : StreamBuilder<List<ProductEntry>>(
+                  stream: _products,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return const Center(
+                        child: Text('Could not load products.'),
+                      );
+                    }
+                    final entries = snapshot.data;
+                    if (entries == null) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (entries.isEmpty) {
+                      return const Center(child: Text('No products yet.'));
+                    }
+                    return ListView.builder(
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        final product = entry.product;
+                        return ListTile(
+                          title: Text(product.name),
+                          subtitle: Text(
+                            'Quantity: ${product.quantity} · £${product.priceText}',
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'Edit ${product.name}',
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: _deletingId == null
+                                    ? () => _openForm(entry)
+                                    : null,
+                              ),
+                              IconButton(
+                                tooltip: 'Delete ${product.name}',
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: _deletingId == null
+                                    ? () => _delete(entry)
+                                    : null,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
         ),
       ],
     );

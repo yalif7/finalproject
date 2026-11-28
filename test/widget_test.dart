@@ -12,8 +12,33 @@ class _TestProducts extends Fake implements Products {
   Product? saved;
 
   @override
+  Stream<List<ProductEntry>> watch() async* {
+    yield _entries;
+    yield* _changes.stream;
+  }
+
+  final _changes = StreamController<List<ProductEntry>>.broadcast();
+
+  List<ProductEntry> get _entries => [
+    if (saved case final product?) (id: 'test-product', product: product),
+  ];
+
+  @override
+  Future<void> update(ProductEntry entry, Product product) async {
+    saved = product;
+    _changes.add(_entries);
+  }
+
+  @override
+  Future<void> delete(ProductEntry entry) async {
+    saved = null;
+    _changes.add(_entries);
+  }
+
+  @override
   Future<String> add(Product product) async {
     saved = product;
+    _changes.add(_entries);
     return 'test-product';
   }
 }
@@ -116,6 +141,7 @@ void main() {
     final roles = _TestRoles();
     addTearDown(roles.role.close);
     final products = _TestProducts();
+    addTearDown(products._changes.close);
     await tester.pumpWidget(
       MyApp(auth: auth, roles: roles, products: products),
     );
@@ -186,6 +212,28 @@ void main() {
     expect(products.saved?.pricePence, 425);
     expect(find.text('Product added.'), findsOneWidget);
 
+    await tester.tap(find.byTooltip('Edit Packing tape'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '4.25'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).first, 'Packing labels');
+    await tester.tap(find.text('Save product'));
+    await tester.pumpAndSettle();
+    expect(products.saved?.name, 'Packing labels');
+
+    await tester.tap(find.byTooltip('Delete Packing labels'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(products.saved, isNotNull);
+    await tester.tap(find.byTooltip('Delete Packing labels'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(products.saved, isNull);
+    expect(find.text('No products yet.'), findsOneWidget);
+
+    await tester.tap(find.text('Manage user permissions'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Change role for other@example.com'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Make manager'));

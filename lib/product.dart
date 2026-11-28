@@ -9,9 +9,20 @@ class Product {
   final int quantity;
   final int pricePence;
 
+  factory Product.fromJson(Map<Object?, Object?> data) => Product(
+    name: data['name'] as String,
+    quantity: (data['quantity'] as num).toInt(),
+    pricePence: (data['pricePence'] as num).toInt(),
+  );
+
+  String get priceText =>
+      '${pricePence ~/ 100}.${(pricePence % 100).toString().padLeft(2, '0')}';
+
   Map<String, Object> toJson() => {
     'name': name,
     'quantity': quantity,
     'pricePence': pricePence,
   };
 }
+
+typedef ProductEntry = ({String id, Product product});
