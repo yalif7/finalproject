@@ -1,7 +1,7 @@
 {
   "rules": {
     "products": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager'",
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'manager' || root.child('users').child(auth.uid).child('role').val() === 'staff')",
       "$productId": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'manager'",
         ".validate": "newData.hasChildren(['name', 'quantity', 'pricePence'])",

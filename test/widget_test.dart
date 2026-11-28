@@ -165,6 +165,25 @@ void main() {
     expect(find.text('Manage user permissions'), findsNothing);
     expect(find.text('Add product'), findsNothing);
 
+    expect(find.text('No products yet.'), findsOneWidget);
+    const item = Product(name: 'Packing boxes', quantity: 5, pricePence: 250);
+    await products.add(item);
+    await tester.pumpAndSettle();
+    expect(find.text('Packing boxes'), findsOneWidget);
+    expect(find.text('Quantity: 5 · £2.50'), findsOneWidget);
+    expect(find.byTooltip('Edit Packing boxes'), findsNothing);
+    expect(find.byTooltip('Delete Packing boxes'), findsNothing);
+    final entry = (id: 'test-product', product: item);
+    await products.update(
+      entry,
+      const Product(name: 'Packing boxes', quantity: 0, pricePence: 250),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Quantity: 0 · £2.50'), findsOneWidget);
+    await products.delete(entry);
+    await tester.pumpAndSettle();
+    expect(find.text('No products yet.'), findsOneWidget);
+
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.text('Inventory'), findsNothing);

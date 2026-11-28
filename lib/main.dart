@@ -8,6 +8,7 @@ import 'auth_screen.dart';
 import 'firebase_options.dart';
 import 'permissions_screen.dart';
 import 'product.dart';
+import 'product_list.dart';
 import 'products.dart';
 import 'user_roles.dart';
 
@@ -168,14 +169,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 title: Text(widget.user.email ?? 'Signed in'),
                 subtitle: Text(role.label),
               ),
-              if (role == UserRole.manager)
-                Expanded(
-                  child: _ManagerInventory(
-                    roles: widget.roles,
-                    products: widget.products,
-                    currentUid: widget.user.uid,
-                  ),
-                ),
+              Expanded(
+                child: role == UserRole.manager
+                    ? _ManagerInventory(
+                        roles: widget.roles,
+                        products: widget.products,
+                        currentUid: widget.user.uid,
+                      )
+                    : ProductList(products: widget.products),
+              ),
             ],
           );
         },
@@ -200,7 +202,6 @@ class _ManagerInventory extends StatefulWidget {
 }
 
 class _ManagerInventoryState extends State<_ManagerInventory> {
-  late var _products = widget.products.watch();
   bool _showForm = false;
   bool _showPermissions = false;
   ProductEntry? _editing;
@@ -257,10 +258,7 @@ class _ManagerInventoryState extends State<_ManagerInventory> {
       return AddProductForm(
         products: widget.products,
         entry: _editing,
-        onClose: () => setState(() {
-          _showForm = false;
-          if (!_showPermissions) _products = widget.products.watch();
-        }),
+        onClose: () => setState(() => _showForm = false),
       );
     }
 
@@ -278,10 +276,8 @@ class _ManagerInventoryState extends State<_ManagerInventory> {
                 label: const Text('Add product'),
               ),
               TextButton(
-                onPressed: () => setState(() {
-                  _showPermissions = !_showPermissions;
-                  if (!_showPermissions) _products = widget.products.watch();
-                }),
+                onPressed: () =>
+                    setState(() => _showPermissions = !_showPermissions),
                 child: Text(
                   _showPermissions
                       ? 'Back to products'
@@ -297,54 +293,27 @@ class _ManagerInventoryState extends State<_ManagerInventory> {
                   roles: widget.roles,
                   currentUid: widget.currentUid,
                 )
-              : StreamBuilder<List<ProductEntry>>(
-                  stream: _products,
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return const Center(
-                        child: Text('Could not load products.'),
-                      );
-                    }
-                    final entries = snapshot.data;
-                    if (entries == null) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (entries.isEmpty) {
-                      return const Center(child: Text('No products yet.'));
-                    }
-                    return ListView.builder(
-                      itemCount: entries.length,
-                      itemBuilder: (context, index) {
-                        final entry = entries[index];
-                        final product = entry.product;
-                        return ListTile(
-                          title: Text(product.name),
-                          subtitle: Text(
-                            'Quantity: ${product.quantity} · £${product.priceText}',
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: 'Edit ${product.name}',
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: _deletingId == null
-                                    ? () => _openForm(entry)
-                                    : null,
-                              ),
-                              IconButton(
-                                tooltip: 'Delete ${product.name}',
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: _deletingId == null
-                                    ? () => _delete(entry)
-                                    : null,
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
+              : ProductList(
+                  products: widget.products,
+                  actions: (entry) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Edit ${entry.product.name}',
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: _deletingId == null
+                            ? () => _openForm(entry)
+                            : null,
+                      ),
+                      IconButton(
+                        tooltip: 'Delete ${entry.product.name}',
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: _deletingId == null
+                            ? () => _delete(entry)
+                            : null,
+                      ),
+                    ],
+                  ),
                 ),
         ),
       ],
