@@ -295,7 +295,7 @@ class _ManagerInventoryState extends State<_ManagerInventory> {
                 )
               : ProductList(
                   products: widget.products,
-                  showLowStockAlerts: true,
+                  showManagerSummary: true,
                   actions: (entry) => Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

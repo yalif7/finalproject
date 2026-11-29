@@ -1,6 +1,6 @@
-# finalproject
+# Small Business Inventory Manager
 
-A new Flutter project.
+A Flutter app for tracking product quantities and prices. It uses Firebase Authentication for accounts and Realtime Database for inventory and role permissions.
 
 ## Getting Started
 
@@ -21,14 +21,10 @@ The macOS build initializes Firebase. Desktop sign-in requires an Apple developm
 
 Select **Staff** to register without a code. At login, choose the role assigned to your account. Managers can change other users' roles from **Manage user permissions**.
 
-This project is a starting point for a Flutter application.
+### Live demo walkthrough
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+1. Run the app on the iPhone simulator or Chrome with an internet connection. Prepare a Manager account and a Staff account. Generate a fresh signup code if you plan to demonstrate Manager registration.
+2. Sign in as Manager and add a demo product with a starting quantity of 6. Edit its name or price and check that the inventory summary includes the product.
+3. Sign in as Staff in another session. Find the same product and use **Adjust stock** to remove 2 units. Try removing more units than are available to demonstrate validation.
+4. Check the Manager session for the updated quantity of 4, the low-stock alert, and the updated summary. Restore the quantity to 5 and verify that the alert clears.
+5. Show **Manage user permissions** from the Manager account. If demonstrating a role change, use a disposable account. Delete the demo product through the Manager view and confirm its removal.

@@ -9,11 +9,11 @@ class ProductList extends StatefulWidget {
     super.key,
     required this.products,
     this.actions,
-    this.showLowStockAlerts = false,
+    this.showManagerSummary = false,
   });
 
   final Products products;
-  final bool showLowStockAlerts;
+  final bool showManagerSummary;
   final Widget Function(ProductEntry entry)? actions;
 
   @override
@@ -47,38 +47,46 @@ class _ProductListState extends State<ProductList> {
         if (entries == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (entries.isEmpty) {
-          return const Center(child: Text('No products yet.'));
-        }
-        final list = ListView.builder(
-          itemCount: entries.length,
-          itemBuilder: (context, index) {
-            final entry = entries[index];
-            final product = entry.product;
-            return ListTile(
-              title: Text(product.name),
-              subtitle: Text(
-                'Quantity: ${product.quantity} · £${product.priceText}'
-                '${widget.showLowStockAlerts && product.isLowStock ? '\nLow stock' : ''}',
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Adjust stock for ${product.name}',
-                    icon: const Icon(Icons.swap_vert),
-                    onPressed: () => _adjust(entry),
-                  ),
-                  if (widget.actions case final actions?) actions(entry),
-                ],
-              ),
-            );
-          },
-        );
+        final lowStockCount = widget.showManagerSummary
+            ? entries.where((entry) => entry.product.isLowStock).length
+            : 0;
+        final list = entries.isEmpty
+            ? const Center(child: Text('No products yet.'))
+            : ListView.builder(
+                itemCount: entries.length,
+                itemBuilder: (context, index) {
+                  final entry = entries[index];
+                  final product = entry.product;
+                  return ListTile(
+                    title: Text(product.name),
+                    subtitle: Text(
+                      'Quantity: ${product.quantity} · £${product.priceText}'
+                      '${widget.showManagerSummary && product.isLowStock ? '\nLow stock' : ''}',
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Adjust stock for ${product.name}',
+                          icon: const Icon(Icons.swap_vert),
+                          onPressed: () => _adjust(entry),
+                        ),
+                        if (widget.actions case final actions?) actions(entry),
+                      ],
+                    ),
+                  );
+                },
+              );
         return Column(
           children: [
-            if (widget.showLowStockAlerts &&
-                entries.any((entry) => entry.product.isLowStock))
+            if (widget.showManagerSummary)
+              ListTile(
+                title: const Text('Inventory summary'),
+                subtitle: Text(
+                  'Total products: ${entries.length} · Low-stock products: $lowStockCount',
+                ),
+              ),
+            if (lowStockCount > 0)
               ListTile(
                 leading: const Icon(Icons.warning_amber_rounded),
                 title: const Text('Low-stock alert'),

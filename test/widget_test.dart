@@ -207,6 +207,7 @@ void main() {
     await tester.tap(find.text('Save adjustment'));
     await tester.pumpAndSettle();
     expect(find.text('Quantity: 0 · £2.50'), findsOneWidget);
+    expect(find.text('Inventory summary'), findsNothing);
     expect(find.text('Low-stock alert'), findsNothing);
     await products.delete(entry);
     await tester.pumpAndSettle();
@@ -258,6 +259,10 @@ void main() {
     expect(products.saved?.quantity, 12);
     expect(products.saved?.pricePence, 425);
     expect(find.text('Product added.'), findsOneWidget);
+    expect(
+      find.text('Total products: 1 · Low-stock products: 0'),
+      findsOneWidget,
+    );
 
     expect(find.text('Low-stock alert'), findsNothing);
     await products.adjustQuantity('test-product', -7);
@@ -266,7 +271,27 @@ void main() {
     await products.adjustQuantity('test-product', -1);
     await tester.pumpAndSettle();
     expect(find.text('Low-stock alert'), findsOneWidget);
-    expect(find.textContaining('Low stock'), findsOneWidget);
+    expect(
+      find.text('Total products: 1 · Low-stock products: 1'),
+      findsOneWidget,
+    );
+    products._changes.add([
+      ...products._entries,
+      (
+        id: 'another-product',
+        product: const Product(name: 'Boxes', quantity: 0, pricePence: 200),
+      ),
+      (
+        id: 'in-stock-product',
+        product: const Product(name: 'Labels', quantity: 5, pricePence: 100),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Total products: 3 · Low-stock products: 2'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Low stock'), findsNWidgets(2));
     await products.adjustQuantity('test-product', 1);
     await tester.pumpAndSettle();
     expect(find.text('Low-stock alert'), findsNothing);
@@ -290,6 +315,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(products.saved, isNull);
     expect(find.text('No products yet.'), findsOneWidget);
+    expect(
+      find.text('Total products: 0 · Low-stock products: 0'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Manage user permissions'));
     await tester.pumpAndSettle();
