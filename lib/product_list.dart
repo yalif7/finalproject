@@ -5,9 +5,15 @@ import 'products.dart';
 import 'stock_adjustment_dialog.dart';
 
 class ProductList extends StatefulWidget {
-  const ProductList({super.key, required this.products, this.actions});
+  const ProductList({
+    super.key,
+    required this.products,
+    this.actions,
+    this.showLowStockAlerts = false,
+  });
 
   final Products products;
+  final bool showLowStockAlerts;
   final Widget Function(ProductEntry entry)? actions;
 
   @override
@@ -44,7 +50,7 @@ class _ProductListState extends State<ProductList> {
         if (entries.isEmpty) {
           return const Center(child: Text('No products yet.'));
         }
-        return ListView.builder(
+        final list = ListView.builder(
           itemCount: entries.length,
           itemBuilder: (context, index) {
             final entry = entries[index];
@@ -52,7 +58,8 @@ class _ProductListState extends State<ProductList> {
             return ListTile(
               title: Text(product.name),
               subtitle: Text(
-                'Quantity: ${product.quantity} · £${product.priceText}',
+                'Quantity: ${product.quantity} · £${product.priceText}'
+                '${widget.showLowStockAlerts && product.isLowStock ? '\nLow stock' : ''}',
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -67,6 +74,23 @@ class _ProductListState extends State<ProductList> {
               ),
             );
           },
+        );
+        return Column(
+          children: [
+            if (widget.showLowStockAlerts &&
+                entries.any((entry) => entry.product.isLowStock))
+              ListTile(
+                leading: const Icon(Icons.warning_amber_rounded),
+                title: const Text('Low-stock alert'),
+                subtitle: const Text(
+                  'Restock products below ${Product.lowStockThreshold} units.',
+                ),
+                tileColor: Theme.of(context).colorScheme.tertiaryContainer,
+                textColor: Theme.of(context).colorScheme.onTertiaryContainer,
+                iconColor: Theme.of(context).colorScheme.onTertiaryContainer,
+              ),
+            Expanded(key: const ValueKey('products'), child: list),
+          ],
         );
       },
     );

@@ -207,6 +207,7 @@ void main() {
     await tester.tap(find.text('Save adjustment'));
     await tester.pumpAndSettle();
     expect(find.text('Quantity: 0 · £2.50'), findsOneWidget);
+    expect(find.text('Low-stock alert'), findsNothing);
     await products.delete(entry);
     await tester.pumpAndSettle();
     expect(find.text('No products yet.'), findsOneWidget);
@@ -257,6 +258,18 @@ void main() {
     expect(products.saved?.quantity, 12);
     expect(products.saved?.pricePence, 425);
     expect(find.text('Product added.'), findsOneWidget);
+
+    expect(find.text('Low-stock alert'), findsNothing);
+    await products.adjustQuantity('test-product', -7);
+    await tester.pumpAndSettle();
+    expect(find.text('Low-stock alert'), findsNothing);
+    await products.adjustQuantity('test-product', -1);
+    await tester.pumpAndSettle();
+    expect(find.text('Low-stock alert'), findsOneWidget);
+    expect(find.textContaining('Low stock'), findsOneWidget);
+    await products.adjustQuantity('test-product', 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Low-stock alert'), findsNothing);
 
     await tester.tap(find.byTooltip('Edit Packing tape'));
     await tester.pumpAndSettle();

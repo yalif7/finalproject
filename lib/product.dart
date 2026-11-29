@@ -1,4 +1,7 @@
 class Product {
+  static const lowStockThreshold = 5;
+
+  bool get isLowStock => quantity < lowStockThreshold;
   static const maxSafeInteger = 9007199254740991;
 
   const Product({
