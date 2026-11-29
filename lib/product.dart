@@ -1,4 +1,6 @@
 class Product {
+  static const maxSafeInteger = 9007199254740991;
+
   const Product({
     required this.name,
     required this.quantity,

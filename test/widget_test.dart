@@ -30,6 +30,20 @@ class _TestProducts extends Fake implements Products {
   }
 
   @override
+  Future<void> adjustQuantity(String id, int change) async {
+    final product = saved!;
+    final quantity = product.quantity + change;
+    if (quantity < 0) throw StockAdjustmentRejected.insufficientStock;
+
+    saved = Product(
+      name: product.name,
+      quantity: quantity,
+      pricePence: product.pricePence,
+    );
+    _changes.add(_entries);
+  }
+
+  @override
   Future<void> delete(ProductEntry entry) async {
     saved = null;
     _changes.add(_entries);
@@ -174,10 +188,23 @@ void main() {
     expect(find.byTooltip('Edit Packing boxes'), findsNothing);
     expect(find.byTooltip('Delete Packing boxes'), findsNothing);
     final entry = (id: 'test-product', product: item);
-    await products.update(
-      entry,
-      const Product(name: 'Packing boxes', quantity: 0, pricePence: 250),
+    await tester.tap(find.byTooltip('Adjust stock for Packing boxes'));
+    await tester.pumpAndSettle();
+    final adjustment = find.widgetWithText(TextFormField, 'Change in quantity');
+    await tester.enterText(adjustment, '0');
+    await tester.tap(find.text('Save adjustment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a non-zero whole number.'), findsOneWidget);
+    await tester.enterText(adjustment, '-6');
+    await tester.tap(find.text('Save adjustment'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('There is not enough stock for this adjustment.'),
+      findsOneWidget,
     );
+    expect(products.saved?.quantity, 5);
+    await tester.enterText(adjustment, '-5');
+    await tester.tap(find.text('Save adjustment'));
     await tester.pumpAndSettle();
     expect(find.text('Quantity: 0 · £2.50'), findsOneWidget);
     await products.delete(entry);

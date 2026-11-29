@@ -9,6 +9,7 @@
           ".validate": "newData.isString() && newData.val().replace(' ', '').replace('\\t', '').replace('\\r', '').replace('\\n', '').length > 0"
         },
         "quantity": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'staff' && data.exists() && newData.exists()",
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9007199254740991 && newData.val() % 1 === 0"
         },
         "pricePence": {

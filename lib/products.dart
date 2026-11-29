@@ -29,6 +29,39 @@ class Products {
 
   Future<void> delete(ProductEntry entry) => _saveIfCurrent(entry, null);
 
+  Future<void> adjustQuantity(String id, int change) async {
+    if (change == 0 ||
+        change < -Product.maxSafeInteger ||
+        change > Product.maxSafeInteger) {
+      throw ArgumentError.value(change, 'change', 'Invalid stock adjustment');
+    }
+
+    final quantity = _products.child(id).child('quantity');
+    // Load the quantity before starting the transaction so the SDK has a value
+    // even when the product-list listener is not active.
+    if (!(await quantity.get()).exists) throw const ProductChanged();
+    StockAdjustmentRejected? rejection;
+    final result = await quantity.runTransaction((value) {
+      rejection = null;
+      if (value == null) return Transaction.success(null);
+      final current = value as num;
+      if (change < -current) {
+        rejection = StockAdjustmentRejected.insufficientStock;
+        return Transaction.abort();
+      }
+      if (change > Product.maxSafeInteger - current) {
+        rejection = StockAdjustmentRejected.quantityTooLarge;
+        return Transaction.abort();
+      }
+      return Transaction.success(current.toInt() + change);
+    }, applyLocally: false);
+
+    if (rejection case final reason?) throw reason;
+    if (!result.committed || !result.snapshot.exists) {
+      throw const ProductChanged();
+    }
+  }
+
   Future<void> _saveIfCurrent(ProductEntry entry, Product? replacement) async {
     final expected = entry.product.toJson();
     var matched = false;
@@ -50,4 +83,9 @@ class Products {
 
 class ProductChanged implements Exception {
   const ProductChanged();
+}
+
+enum StockAdjustmentRejected implements Exception {
+  insufficientStock,
+  quantityTooLarge,
 }

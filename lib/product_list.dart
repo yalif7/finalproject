@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'product.dart';
 import 'products.dart';
+import 'stock_adjustment_dialog.dart';
 
 class ProductList extends StatefulWidget {
   const ProductList({super.key, required this.products, this.actions});
@@ -15,6 +16,18 @@ class ProductList extends StatefulWidget {
 
 class _ProductListState extends State<ProductList> {
   late final _products = widget.products.watch();
+
+  Future<void> _adjust(ProductEntry entry) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) =>
+          StockAdjustmentDialog(entry: entry, products: widget.products),
+    );
+    if (!mounted || saved != true) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Stock updated.')));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +54,17 @@ class _ProductListState extends State<ProductList> {
               subtitle: Text(
                 'Quantity: ${product.quantity} · £${product.priceText}',
               ),
-              trailing: widget.actions?.call(entry),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Adjust stock for ${product.name}',
+                    icon: const Icon(Icons.swap_vert),
+                    onPressed: () => _adjust(entry),
+                  ),
+                  if (widget.actions case final actions?) actions(entry),
+                ],
+              ),
             );
           },
         );

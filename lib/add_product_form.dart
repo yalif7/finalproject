@@ -21,7 +21,6 @@ class AddProductForm extends StatefulWidget {
 }
 
 class _AddProductFormState extends State<AddProductForm> {
-  static const _maxSafeInteger = 9007199254740991;
   static final _wholeNumber = RegExp(r'^\d+$');
   static final _money = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$');
 
@@ -48,7 +47,9 @@ class _AddProductFormState extends State<AddProductForm> {
     final input = value.trim();
     if (!_wholeNumber.hasMatch(input)) return null;
     final quantity = int.tryParse(input);
-    return quantity != null && quantity <= _maxSafeInteger ? quantity : null;
+    return quantity != null && quantity <= Product.maxSafeInteger
+        ? quantity
+        : null;
   }
 
   int? _parsePrice(String value) {
@@ -56,7 +57,7 @@ class _AddProductFormState extends State<AddProductForm> {
     if (match == null) return null;
     final fraction = (match[2] ?? '').padRight(2, '0');
     final pence = int.tryParse('${match[1]}$fraction');
-    return pence != null && pence <= _maxSafeInteger ? pence : null;
+    return pence != null && pence <= Product.maxSafeInteger ? pence : null;
   }
 
   Future<void> _save() async {
