@@ -34,7 +34,7 @@
     },
     "managerSignupClaims": {
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && !root.child('users').child($uid).exists() && newData.parent().parent().child('users').child($uid).child('role').val() === 'manager' && newData.child('code').isString() && root.child('managerSignupCodes').child(newData.child('code').val()).child('redeemedBy').val() === null && root.child('managerSignupCodes').child(newData.child('code').val()).child('expiresAt').val() > now && newData.parent().parent().child('managerSignupCodes').child(newData.child('code').val()).child('redeemedBy').val() === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && !root.child('users').child($uid).exists() && newData.parent().parent().child('users').child($uid).child('role').val() === 'manager' && newData.child('code').isString() && (root.child('managerSignupCodes').child(newData.child('code').val()).child('redeemedBy').val() === null || root.child('managerSignupCodes').child(newData.child('code').val()).child('reusable').val() === true) && (root.child('managerSignupCodes').child(newData.child('code').val()).child('neverExpires').val() === true || (root.child('managerSignupCodes').child(newData.child('code').val()).child('expiresAt').isNumber() && root.child('managerSignupCodes').child(newData.child('code').val()).child('expiresAt').val() > now)) && newData.parent().parent().child('managerSignupCodes').child(newData.child('code').val()).child('redeemedBy').val() === $uid",
         ".validate": "newData.hasChildren(['code'])",
         "code": { ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)" },
         "$other": { ".validate": false }
@@ -43,7 +43,7 @@
     "managerSignupCodes": {
       "$code": {
         "redeemedBy": {
-          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && data.parent().child('expiresAt').isNumber() && data.parent().child('expiresAt').val() > now && !root.child('users').child(auth.uid).exists() && newData.parent().parent().parent().child('users').child(auth.uid).child('role').val() === 'manager' && newData.parent().parent().parent().child('managerSignupClaims').child(auth.uid).child('code').val() === $code"
+          ".write": "auth != null && (!data.exists() || data.parent().child('reusable').val() === true) && newData.val() === auth.uid && (data.parent().child('neverExpires').val() === true || (data.parent().child('expiresAt').isNumber() && data.parent().child('expiresAt').val() > now)) && !root.child('users').child(auth.uid).exists() && newData.parent().parent().parent().child('users').child(auth.uid).child('role').val() === 'manager' && newData.parent().parent().parent().child('managerSignupClaims').child(auth.uid).child('code').val() === $code"
         }
       }
     }
