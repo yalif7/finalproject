@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1030" viewBox="0 0 1440 1030" role="img" aria-labelledby="title desc">
+
+<title id="title">StockDesk interface wireflow</title>
+<desc id="desc">Staff and Manager account entry, role-specific inventory, shared stock adjustment, and Manager product and permissions actions.</desc>
+<defs>
+ <marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0L8 4L0 8Z" fill="#567276"/></marker>
+ <style>
+ text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;fill:#153039}
+ .headline{font-size:36px;font-weight:750} .intro{font-size:16px;fill:#50676a}
+ .section{font-size:13px;font-weight:700;letter-spacing:1.8px;fill:#456c6d}
+ .title{font-size:17px;font-weight:700} .body{font-size:14px}.small{font-size:13px;fill:#50676a}
+ .control{font-size:13px;font-weight:650;fill:#07574f}
+ .edge{fill:none;stroke:#567276;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .dashed{stroke-dasharray:5 5}
+ </style>
+</defs>
+<rect x="0" y="0" width="1440" height="1030" rx="0" fill="#f5f8f6" stroke="none"/>
+<text x="40" y="53" class="headline" text-anchor="start">StockDesk — Interface wireflow</text>
+<text x="42" y="81" class="intro" text-anchor="start">Small Business Inventory Manager · Implemented mobile screens and their navigation</text>
+<text x="42" y="120" class="section" text-anchor="start">ACCOUNT ACCESS</text>
+<text x="42" y="449" class="section" text-anchor="start">SIGNED-IN INVENTORY</text>
+<text x="42" y="700" class="section" text-anchor="start">INVENTORY ACTIONS</text>
+<path d="M595 154 H433 V181" class="edge" marker-end="url(#arrow)"/>
+<path d="M845 154 H1007 V181" class="edge" marker-end="url(#arrow)"/>
+<path d="M618 223 H822" class="edge" marker-end="url(#arrow)"/>
+<path d="M822 278 H618" class="edge" marker-end="url(#arrow)"/>
+<text x="720" y="216" class="small" text-anchor="middle">Create an account</text>
+<text x="720" y="271" class="small" text-anchor="middle">Already have an account?</text>
+<path d="M433 315 V333 H650 V350" class="edge" marker-end="url(#arrow)"/>
+<path d="M1007 315 V333 H790 V350" class="edge" marker-end="url(#arrow)"/>
+<path d="M900 379 H979" class="edge dashed" marker-end="url(#arrow)"/>
+<path d="M610 407 V454 H325 V484" class="edge" marker-end="url(#arrow)"/>
+<path d="M830 407 V454 H1015 V484" class="edge" marker-end="url(#arrow)"/>
+<path d="M325 620 V674 H245 V729" class="edge" marker-end="url(#arrow)"/>
+<path d="M1015 620 V658 H540" class="edge"/>
+<path d="M1015 658 H1248 V729" class="edge" marker-end="url(#arrow)"/>
+<path d="M901 658 V729" class="edge" marker-end="url(#arrow)"/>
+<path d="M540 658 V729" class="edge" marker-end="url(#arrow)"/>
+<path d="M650 658 V682 H312 V729" class="edge" marker-end="url(#arrow)"/>
+<rect x="595" y="131" width="250" height="48" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="596" y="132" width="248" height="36" rx="10" fill="#edf1f0" stroke="none"/>
+<rect x="596" y="158" width="248" height="10" rx="0" fill="#edf1f0" stroke="none"/>
+<text x="610" y="155" class="title" text-anchor="start">Choose Staff or Manager</text>
+<rect x="248" y="182" width="370" height="133" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="249" y="183" width="368" height="36" rx="10" fill="#e1f3ed" stroke="none"/>
+<rect x="249" y="209" width="368" height="10" rx="0" fill="#e1f3ed" stroke="none"/>
+<text x="263" y="206" class="title" text-anchor="start">Log in</text>
+<text x="263" y="240" class="body" text-anchor="start">Staff / Manager · Email · Password</text>
+<text x="263" y="261" class="body" text-anchor="start">New here? Create an account</text>
+<rect x="262" y="283" width="342" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="433.0" y="299" class="control" text-anchor="middle">Log in as selected role</text>
+<rect x="822" y="182" width="370" height="133" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="823" y="183" width="368" height="36" rx="10" fill="#e1f3ed" stroke="none"/>
+<rect x="823" y="209" width="368" height="10" rx="0" fill="#e1f3ed" stroke="none"/>
+<text x="837" y="206" class="title" text-anchor="start">Create account</text>
+<text x="837" y="240" class="body" text-anchor="start">Staff / Manager · Email · Password</text>
+<text x="837" y="261" class="body" text-anchor="start">Manager registration adds a signup code.</text>
+<rect x="836" y="283" width="342" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="1007.0" y="299" class="control" text-anchor="middle">Create account as selected role</text>
+<rect x="540" y="350" width="360" height="57" rx="12" fill="#e4f3ed" stroke="#91b5ad"/>
+<text x="720" y="373" class="title" text-anchor="middle">Verify credentials and assigned role</text>
+<text x="720" y="394" class="small" text-anchor="middle">Successful authentication opens the matching inventory.</text>
+<rect x="979" y="350" width="333" height="57" rx="12" fill="#fff3dc" stroke="#d2ad6b"/>
+<text x="996" y="373" class="title" text-anchor="start">Show an error on the same form</text>
+<text x="996" y="394" class="small" text-anchor="start">Fix the inputs, role, or signup code, then retry.</text>
+<text x="42" y="469" class="small" text-anchor="start">Log out returns to Log in.</text>
+<rect x="74" y="484" width="502" height="136" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="75" y="485" width="500" height="36" rx="10" fill="#e6eff8" stroke="none"/>
+<rect x="75" y="511" width="500" height="10" rx="0" fill="#e6eff8" stroke="none"/>
+<text x="89" y="508" class="title" text-anchor="start">Staff inventory</text>
+<text x="89" y="542" class="body" text-anchor="start">Product name · Quantity · Price</text>
+<text x="89" y="563" class="body" text-anchor="start">Inventory updates live as products change.</text>
+<rect x="88" y="588" width="474" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="325.0" y="604" class="control" text-anchor="middle">Adjust stock · Log out</text>
+<rect x="714" y="484" width="602" height="136" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="715" y="485" width="600" height="36" rx="10" fill="#e1f3ed" stroke="none"/>
+<rect x="715" y="511" width="600" height="10" rx="0" fill="#e1f3ed" stroke="none"/>
+<text x="729" y="508" class="title" text-anchor="start">Manager inventory</text>
+<text x="729" y="542" class="body" text-anchor="start">Inventory summary · Total products · Low-stock products</text>
+<text x="729" y="563" class="body" text-anchor="start">Low-stock alert below 5 units · Product name · Quantity · Price</text>
+<rect x="728" y="588" width="574" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="1015.0" y="604" class="control" text-anchor="middle">Add product · Edit · Delete · Adjust stock · Manage user permissions</text>
+<rect x="42" y="729" width="320" height="156" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="43" y="730" width="318" height="36" rx="10" fill="#e6eff8" stroke="none"/>
+<rect x="43" y="756" width="318" height="10" rx="0" fill="#e6eff8" stroke="none"/>
+<text x="57" y="753" class="title" text-anchor="start">Adjust stock · Both roles</text>
+<text x="57" y="787" class="body" text-anchor="start">Current quantity · Change in quantity</text>
+<text x="57" y="808" class="body" text-anchor="start">Positive adds units. Negative removes.</text>
+<text x="57" y="829" class="body" text-anchor="start">An adjustment cannot take stock below zero.</text>
+<rect x="56" y="853" width="292" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="202.0" y="869" class="control" text-anchor="middle">Save adjustment · Cancel</text>
+<rect x="386" y="729" width="316" height="156" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="387" y="730" width="314" height="36" rx="10" fill="#e1f3ed" stroke="none"/>
+<rect x="387" y="756" width="314" height="10" rx="0" fill="#e1f3ed" stroke="none"/>
+<text x="401" y="753" class="title" text-anchor="start">Add / Edit product</text>
+<text x="401" y="787" class="body" text-anchor="start">Product name · Quantity · Price (£)</text>
+<text x="401" y="808" class="body" text-anchor="start">Edit opens with existing values.</text>
+<text x="401" y="829" class="body" text-anchor="start">Save returns to the inventory.</text>
+<rect x="400" y="853" width="288" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="544.0" y="869" class="control" text-anchor="middle">Save product · Cancel</text>
+<rect x="726" y="729" width="350" height="156" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="727" y="730" width="348" height="36" rx="10" fill="#e1f3ed" stroke="none"/>
+<rect x="727" y="756" width="348" height="10" rx="0" fill="#e1f3ed" stroke="none"/>
+<text x="741" y="753" class="title" text-anchor="start">Delete product?</text>
+<text x="741" y="787" class="body" text-anchor="start">Confirmation names the selected product.</text>
+<text x="741" y="808" class="body" text-anchor="start">Delete removes it from the inventory.</text>
+<text x="741" y="829" class="body" text-anchor="start">Cancel closes the confirmation.</text>
+<rect x="740" y="853" width="322" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="901.0" y="869" class="control" text-anchor="middle">Delete · Cancel</text>
+<rect x="1100" y="729" width="298" height="156" rx="12" fill="#fff" stroke="#adc2bf"/>
+<rect x="1101" y="730" width="296" height="36" rx="10" fill="#e1f3ed" stroke="none"/>
+<rect x="1101" y="756" width="296" height="10" rx="0" fill="#e1f3ed" stroke="none"/>
+<text x="1115" y="753" class="title" text-anchor="start">Manage user permissions</text>
+<text x="1115" y="787" class="body" text-anchor="start">User email · Current role</text>
+<text x="1115" y="808" class="body" text-anchor="start">Choose Make manager or Make staff.</text>
+<text x="1115" y="829" class="body" text-anchor="start">The Manager’s own role has no control.</text>
+<rect x="1114" y="853" width="270" height="22" rx="6" fill="#edf6f3" stroke="none"/>
+<text x="1249.0" y="869" class="control" text-anchor="middle">Back to products</text>
+<rect x="42" y="912" width="1356" height="65" rx="10" fill="#e9f1ee" stroke="none"/>
+<text x="59" y="939" class="title" text-anchor="start">Return paths</text>
+<text x="59" y="961" class="body" text-anchor="start">Save, Cancel, or confirm Delete returns to the inventory. Role changes stay on the permissions screen. Failed saves show an error where the action started.</text>
+<text x="42" y="1004" class="small" text-anchor="start">Wireflow based on the Flutter implementation · US-01–US-08</text>
+</svg>

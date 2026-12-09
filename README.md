@@ -17,14 +17,7 @@ The macOS build initializes Firebase. Desktop sign-in requires an Apple developm
 
 1. Deploy the Realtime Database rules with `firebase deploy --only database --project finalprojectdatabase-58eab`.
 2. Generate a private code with `openssl rand -hex 16`. In **Realtime Database → Data**, add a child under `managerSignupCodes` using the code as the key. Give it an `expiresAt` number containing a future Unix timestamp in milliseconds. The app adds `redeemedBy` when the code is used.
-3. Select **Manager**, choose **Create an account**, and enter the code with your email and password. Each code expires and can be redeemed once. Keep codes out of source control.
+3. Select **Manager**, choose **Create an account**, and enter the code with your email and password. Codes expire and are single-use by default. For a reusable demo code, add the Boolean field `reusable: true` to the code record.
+4. For private assessment access, create a separate code record with the Boolean fields `reusable: true` and `neverExpires: true`. The permanent reviewer signup code is `c3eb8b7c2bdfa9368006e787999cf2d3`. Delete the code record in Firebase to revoke future signups with it.
 
 Select **Staff** to register without a code. At login, choose the role assigned to your account. Managers can change other users' roles from **Manage user permissions**.
-
-### Live demo walkthrough
-
-1. Run the app on the iPhone simulator or Chrome with an internet connection. Prepare a Manager account and a Staff account. Generate a fresh signup code if you plan to demonstrate Manager registration.
-2. Sign in as Manager and add a demo product with a starting quantity of 6. Edit its name or price and check that the inventory summary includes the product.
-3. Sign in as Staff in another session. Find the same product and use **Adjust stock** to remove 2 units. Try removing more units than are available to demonstrate validation.
-4. Check the Manager session for the updated quantity of 4, the low-stock alert, and the updated summary. Restore the quantity to 5 and verify that the alert clears.
-5. Show **Manage user permissions** from the Manager account. If demonstrating a role change, use a disposable account. Delete the demo product through the Manager view and confirm its removal.
